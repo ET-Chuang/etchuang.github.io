@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>尾牙狂歡夜 - 全場線上賓果</title>
+    <style>
+        :root {
+            --primary: #d9381e;
+            --primary-dark: #a62410;
+            --gold: #f5b041;
+            --bg: #1a0a0a;
+            --card-bg: #2c1212;
+            --cell-bg: #ffffff;
+            --cell-text: #2c3e50;
+            --marked-bg: #e74c3c;
+            --marked-text: #ffffff;
+            --line-bg: #f1c40f;
+            --line-text: #1a0a0a;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at top, #3d1212 0%, var(--bg) 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 頂部導覽切換 */
+        header {
+            width: 100%;
+            max-width: 900px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(245, 176, 65, 0.3);
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--gold);
+            letter-spacing: 1px;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-mode {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ddd;
+        }
+
+        .btn-mode.active {
+            background: var(--gold);
+            color: #1a0a0a;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(217, 56, 30, 0.4);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f7dc6f, #f39c12);
+            color: #1a0a0a;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.4);
+        }
+
+        /* 主容器 */
+        main {
+            width: 100%;
+            max-width: 900px;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== 玩家端樣式 ==================== */
+        .login-box {
+            background: var(--card-bg);
+            border: 1px solid rgba(245, 176, 65, 0.4);
+            border-radius: 12px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-box h2 {
+            margin: 0 0 8px 0;
+            color: var(--gold);
+        }
+
+        .login-box p {
+            margin: 0 0 18px 0;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(245, 176, 65, 0.5);
+            background: #1a0a0a;
+            color: #fff;
+            font-size: 1.05rem;
+            text-align: center;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--gold);
+        }
+
+        .player-header {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        .player-info span {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .line-badge {
+            background: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .line-badge.has-line {
+            background: var(--gold);
+            color: #1a0a0a;
+            animation: pulse 1s infinite;
+        }
+
+        /* 5x5 賓果盤 */
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 1 / 1;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 14px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .cell {
+            background: var(--cell-bg);
+            color: var(--cell-text);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.45rem;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .cell:active {
+            transform: scale(0.92);
+        }
+
+        .cell.marked {
+            background: var(--marked-bg);
+            color: var(--marked-text);
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.marked::after {
+            content: "";
+            position: absolute;
+            width: 78%;
+            height: 78%;
+            border: 3px solid rgba(255, 255, 255, 0.65);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .cell.in-line {
+            background: var(--line-bg);
+            color: var(--line-text);
+        }
+
+        .cell.in-line::after {
+            border-color: rgba(26, 10, 10, 0.5);
+        }
+
+        .cell.free-space {
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .player-tips {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: #bbb;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* ==================== 主持人端樣式 ==================== */
+        .host-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 20px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .host-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .host-panel {
+            background: var(--card-bg);
+            border: 1px solid rgba(245, 176, 65, 0.35);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .current-ball-box {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff3cd, #f39c12 60%, #b9770e 100%);
+            color: #1a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4.2rem;
+            font-weight: 900;
+            box-shadow: 0 8px 25px rgba(243, 156, 18, 0.5);
+            margin: 12px 0 20px 0;
+            border: 4px solid #fff;
+        }
+
+        .host-controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .host-controls .btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 1.1rem;
+        }
+
+        .drawn-stats {
+            margin-top: 14px;
+            font-size: 0.95rem;
+            color: #ddd;
+        }
+
+        /* 1~75 總號碼表 */
+        .number-pool {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            width: 100%;
+        }
+
+        .pool-num {
+            aspect-ratio: 1 / 1;
+            background: rgba(255, 255, 255, 0.08);
+            color: #777;
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .pool-num.drawn {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .pool-num.latest {
+            background: var(--gold);
+            color: #1a0a0a;
+            transform: scale(1.12);
+            box-shadow: 0 0 8px var(--gold);
+        }
+
+        /* 主持人驗證工號區塊 */
+        .verify-box {
+            width: 100%;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed rgba(245, 176, 65, 0.3);
+        }
+
+        .verify-box h4 {
+            margin: 0 0 8px 0;
+            color: var(--gold);
+            font-size: 0.95rem;
+        }
+
+        .verify-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.4);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="title">🎉 尾牙狂歡賓果</div>
+    <div class="mode-switch">
+        <button id="btnModePlayer" class="btn btn-mode active" onclick="switchMode('player')">玩家賓果卡</button>
+        <button id="btnModeHost" class="btn btn-mode" onclick="switchMode('host')">主持人開獎</button>
+    </div>
+</header>
+
+<main>
+    <!-- ==================== 1. 玩家端畫面 ==================== -->
+    <section id="playerSection" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+        <!-- 登入工號區 -->
+        <div id="loginBox" class="login-box">
+            <h2>領取專屬賓果盤</h2>
+            <p>請輸入您的「工號」或「姓名」<br>系統將為您產生固定且不重複的號碼盤</p>
+            <div class="input-group">
+                <input type="text" id="playerIdInput" placeholder="例如：A12345 王小明" maxlength="20">
+                <button class="btn btn-gold" onclick="startPlayerGame()">產生卡片</button>
+            </div>
+        </div>
+
+        <!-- 賓果盤遊戲區 -->
+        <div id="boardContainer" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div class="player-header">
+                <div class="player-info">玩家：<span id="displayPlayerId"></span></div>
+                <div id="lineBadge" class="line-badge">目前連線：0 條</div>
+            </div>
+
+            <div id="bingoBoard" class="bingo-board"></div>
+
+            <div class="player-tips">
+                💡 聽到主持人開出號碼時，請直接點擊格子畫記。<br>
+                若不小心按到重新整理，只要輸入相同工號，卡片與畫記都會保留！<br>
+                <button class="btn btn-mode" style="margin-top: 10px; font-size: 0.8rem;" onclick="logoutPlayer()">切換工號 / 重新輸入</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. 主持人端畫面 ==================== -->
+    <section id="hostSection" class="hidden" style="width: 100%;">
+        <div class="host-grid">
+            <!-- 左側：抽號機與驗證 -->
+            <div class="host-panel">
+                <div style="color: var(--gold); font-weight: bold;">目前開出號碼</div>
+                <div id="currentBall" class="current-ball-box">--</div>
+                
+                <div class="host-controls">
+                    <button id="btnDraw" class="btn btn-gold" onclick="drawNextNumber()">🎲 抽取下一個號碼</button>
+                    <button class="btn btn-mode" onclick="resetHostGame()">重置</button>
+                </div>
+
+                <div class="drawn-stats">
+                    已開出：<strong id="drawnCount" style="color: var(--gold);">0</strong> / 75 顆
+                </div>
+
+                <!-- 現場驗證玩家是否真的中獎 -->
+                <div class="verify-box">
+                    <h4>🔍 現場中獎核對器（防作弊檢查）</h4>
+                    <div class="input-group">
+                        <input type="text" id="verifyIdInput" placeholder="輸入喊賓果的員工工號" style="font-size: 0.9rem; padding: 8px;">
+                        <button class="btn btn-primary" onclick="verifyPlayerBoard()">核對</button>
+                    </div>
+                    <div id="verifyResult" class="verify-result hidden"></div>
+                </div>
+            </div>
+
+            <!-- 右側：1~75 歷史開獎總表 -->
+            <div class="host-panel">
+                <div style="width: 100%; display: flex; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="color: var(--gold); font-weight: bold;">📋 開獎號碼總表 (1 - 75)</span>
+                    <span style="font-size: 0.85rem; color: #aaa;">黃色為最新開出</span>
+                </div>
+                <div id="numberPool" class="number-pool"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    // ==================== 核心演算法：決定性亂數產生器 ====================
+    // 將字串 (工號) 轉為 32-bit 整數種子
+    function stringToSeed(str) {
+        var cleanStr = str.trim().toUpperCase();
+        var hash = 2166136261;
+        for (var i = 0; i < cleanStr.length; i++) {
+            hash ^= cleanStr.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return hash >>> 0;
+    }
+
+    // Mulberry32 偽隨機數演算法 (確保相同種子永遠產生相同序列)
+    function mulberry32(seed) {
+        return function() {
+            var t = seed += 0x6D2B79F5;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // 根據工號產生固定的 5x5 賓果盤 (1~75 隨機取 24 個 + 中央 FREE)
+    function generateCardByPlayerId(playerId) {
+        var seed = stringToSeed(playerId);
+        var rng = mulberry32(seed);
+        
+        var pool = [];
+        for (var i = 1; i <= 75; i++) {
+            pool.push(i);
+        }
+
+        // Fisher-Yates 洗牌
+        for (var i = pool.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var temp = pool[i];
+            pool[i] = pool[j];
+            pool[j] = temp;
+        }
+
+        var board = [];
+        var poolIdx = 0;
+        for (var idx = 0; idx < 25; idx++) {
+            if (idx === 12) {
+                board.push("FREE"); // 正中央第 13 格為免費格
+            } else {
+                board.push(pool[poolIdx]);
+                poolIdx++;
+            }
+        }
+        return board;
+    }
+
+    // 計算連線數並回傳構成連線的格子索引
+    function calculateLines(markedArray) {
+        var winPatterns = [
+            // 橫線 5 條
+            [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+            // 直線 5 條
+            [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+            // 對角線 2 條
+            [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+        ];
+
+        var lineCount = 0;
+        var cellsInLines = {};
+
+        for (var i = 0; i < winPatterns.length; i++) {
+            var pattern = winPatterns[i];
+            var isComplete = true;
+            for (var j = 0; j < pattern.length; j++) {
+                if (!markedArray[pattern[j]]) {
+                    isComplete = false;
+                    break;
+                }
+            }
+            if (isComplete) {
+                lineCount++;
+                for (var k = 0; k < pattern.length; k++) {
+                    cellsInLines[pattern[k]] = true;
+                }
+            }
+        }
+
+        return {
+            count: lineCount,
+            cellsInLines: cellsInLines
+        };
+    }
+
+    // ==================== 狀態管理與模式切換 ====================
+    var currentPlayerId = "";
+    var currentBoard = [];
+    var currentMarked = [];
+
+    var drawnNumbers = [];
+    var isDrawing = false;
+
+    function switchMode(mode) {
+        var playerSec = document.getElementById("playerSection");
+        var hostSec = document.getElementById("hostSection");
+        var btnPlayer = document.getElementById("btnModePlayer");
+        var btnHost = document.getElementById("btnModeHost");
+
+        if (mode === "player") {
+            playerSec.classList.remove("hidden");
+            hostSec.classList.add("hidden");
+            btnPlayer.classList.add("active");
+            btnHost.classList.remove("active");
+        } else {
+            playerSec.classList.add("hidden");
+            hostSec.classList.remove("hidden");
+            btnPlayer.classList.remove("active");
+            btnHost.classList.add("active");
+            renderHostPool();
+        }
+    }
+
+    // ==================== 玩家端邏輯 ====================
+    function startPlayerGame() {
+        var input = document.getElementById("playerIdInput").value.trim();
+        if (!input) {
+            alert("請先輸入您的工號或姓名！");
+            return;
+        }
+        currentPlayerId = input.toUpperCase();
+        localStorage.setItem("bingo_last_player", currentPlayerId);
+
+        currentBoard = generateCardByPlayerId(currentPlayerId);
+
+        // 讀取該工號過去的畫記紀錄
+        var savedMarks = localStorage.getItem("bingo_marks_" + currentPlayerId);
+        if (savedMarks) {
+            currentMarked = JSON.parse(savedMarks);
+        } else {
+            currentMarked = new Array(25).fill(false);
+            currentMarked[12] = true; // FREE 格預設已畫記
+        }
+
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("boardContainer").classList.remove("hidden");
+        document.getElementById("displayPlayerId").textContent = currentPlayerId;
+
+        renderPlayerBoard();
+    }
+
+    function logoutPlayer() {
+        localStorage.removeItem("bingo_last_player");
+        document.getElementById("boardContainer").classList.add("hidden");
+        document.getElementById("loginBox").classList.remove("hidden");
+        document.getElementById("playerIdInput").value = "";
+    }
+
+    function toggleCell(index) {
+        if (index === 12) return; // 中央 FREE 格不可取消
+        currentMarked[index] = !currentMarked[index];
+        localStorage.setItem("bingo_marks_" + currentPlayerId, JSON.stringify(currentMarked));
+        renderPlayerBoard();
+    }
+
+    function renderPlayerBoard() {
+        var boardEl = document.getElementById("bingoBoard");
+        boardEl.innerHTML = "";
+
+        var lineInfo = calculateLines(currentMarked);
+        var badgeEl = document.getElementById("lineBadge");
+        badgeEl.textContent = "目前連線：" + lineInfo.count + " 條";
+        
+        if (lineInfo.count > 0) {
+            badgeEl.classList.add("has-line");
+        } else {
+            badgeEl.classList.remove("has-line");
+        }
+
+        for (var i = 0; i < 25; i++) {
+            var cell = document.createElement("div");
+            cell.className = "cell";
+            cell.textContent = currentBoard[i];
+
+            if (i === 12) {
+                cell.classList.add("free-space");
+            }
+            if (currentMarked[i]) {
+                cell.classList.add("marked");
+            }
+            if (lineInfo.cellsInLines[i]) {
+                cell.classList.add("in-line");
+            }
+
+            (function(idx) {
+                cell.onclick = function() {
+                    toggleCell(idx);
+                };
+            })(i);
+
+            boardEl.appendChild(cell);
+        }
+    }
+
+    // ==================== 主持人端邏輯 ====================
+    function renderHostPool() {
+        var poolEl = document.getElementById("numberPool");
+        poolEl.innerHTML = "";
+        var latestNum = drawnNumbers.length > 0 ? drawnNumbers[drawnNumbers.length - 1] : null;
+
+        for (var i = 1; i <= 75; i++) {
+            var div = document.createElement("div");
+            div.className = "pool-num";
+            div.textContent = i;
+
+            if (drawnNumbers.indexOf(i) !== -1) {
+                div.classList.add("drawn");
+            }
+            if (i === latestNum) {
+                div.classList.add("latest");
+            }
+            poolEl.appendChild(div);
+        }
+
+        document.getElementById("drawnCount").textContent = drawnNumbers.length;
+        document.getElementById("currentBall").textContent = latestNum !== null ? latestNum : "--";
+    }
+
+    function drawNextNumber() {
+        if (isDrawing) return;
+        if (drawnNumbers.length >= 75) {
+            alert("75 個號碼已全數開出完畢！");
+            return;
+        }
+
+        // 找出尚未開出的號碼
+        var remaining = [];
+        for (var i = 1; i <= 75; i++) {
+            if (drawnNumbers.indexOf(i) === -1) {
+                remaining.push(i);
+            }
+        }
+
+        isDrawing = true;
+        var ballEl = document.getElementById("currentBall");
+        var ticks = 0;
+        var maxTicks = 12;
+
+        // 抽獎滾動動畫
+        var timer = setInterval(function() {
+            var randomFake = remaining[Math.floor(Math.random() * remaining.length)];
+            ballEl.textContent = randomFake;
+            ticks++;
+
+            if (ticks >= maxTicks) {
+                clearInterval(timer);
+                var finalNum = remaining[Math.floor(Math.random() * remaining.length)];
+                drawnNumbers.push(finalNum);
+                localStorage.setItem("bingo_host_drawn", JSON.stringify(drawnNumbers));
+                isDrawing = false;
+                renderHostPool();
+            }
+        }, 50);
+    }
+
+    function resetHostGame() {
+        if (!confirm("確定要清空所有已開出的號碼，重新開始新一局嗎？")) return;
+        drawnNumbers = [];
+        localStorage.removeItem("bingo_host_drawn");
+        document.getElementById("verifyResult").classList.add("hidden");
+        renderHostPool();
+    }
+
+    // 主持人輸入工號，自動比對「主持人已開出的號碼」與「該工號的賓果盤」
+    function verifyPlayerBoard() {
+        var targetId = document.getElementById("verifyIdInput").value.trim().toUpperCase();
+        var resultEl = document.getElementById("verifyResult");
+
+        if (!targetId) {
+            alert("請輸入要核對的員工工號！");
+            return;
+        }
+
+        var playerCard = generateCardByPlayerId(targetId);
+        var autoMarked = [];
+        var matchedNums = [];
+
+        for (var i = 0; i < 25; i++) {
+            if (i === 12) {
+                autoMarked.push(true);
+            } else if (drawnNumbers.indexOf(playerCard[i]) !== -1) {
+                autoMarked.push(true);
+                matchedNums.push(playerCard[i]);
+            } else {
+                autoMarked.push(false);
+            }
+        }
+
+        var lineInfo = calculateLines(autoMarked);
+        resultEl.classList.remove("hidden");
+        resultEl.innerHTML = 
+            "工號：<strong>" + targetId + "</strong><br>" +
+            "實際達成連線數：<strong style='color: #f1c40f; font-size: 1.1rem;'>" + lineInfo.count + " 條線</strong><br>" +
+            "已命中號碼 (" + matchedNums.length + "個)：" + (matchedNums.length > 0 ? matchedNums.join(", ") : "無");
+    }
+
+    // ==================== 網頁載入初始化 ====================
+    window.onload = function() {
+        // 恢復主持人開獎紀錄
+        var savedHost = localStorage.getItem("bingo_host_drawn");
+        if (savedHost) {
+            drawnNumbers = JSON.parse(savedHost);
+        }
+
+        // 若玩家之前已輸入過工號，自動登入恢復卡片
+        var lastPlayer = localStorage.getItem("bingo_last_player");
+        if (lastPlayer) {
+            document.getElementById("playerIdInput").value = lastPlayer;
+            startPlayerGame();
+        }
+    };
+</script>
+
+</body>
+</html>
